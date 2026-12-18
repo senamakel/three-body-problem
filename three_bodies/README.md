@@ -53,6 +53,10 @@ That theorem is **not finished**. One step is not shown, and it is a `sorry`:
 | --- | --- |
 | Energy of 0 or below: do they stay together for ever? | **Open.** Nobody knows. |
 
+[`the_question.totum.py`](the_question.totum.py) asks the whole question, at any energy, as one exact claim:
+one method tells how any three bodies end up. [Note 188](notes/188-the-question-as-one-claim.md) says why it
+is asked in that way.
+
 The textbook facts that it rested on are now shown here, without the sources: that a motion is there
 ([`fact_a_motion_exists`](fact_a_motion_exists.totum.py), by polygons and `settles`), steady speeds above
 energy 0, and that all three part at energy 0 if no one leaves with speed to spare

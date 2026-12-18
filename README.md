@@ -18,6 +18,10 @@ rests on one step that is not shown, and it is open:
 | --- | --- |
 | Given exact fractions and nonpositive energy, can a finite calculation always decide boundedness? | **Open.** Energy alone does not decide it. See [note 15](three_bodies/notes/15-b-excursion.md) for counterexamples. |
 
+[`the_question.totum.py`](three_bodies/the_question.totum.py) asks the whole question as one exact
+claim, for any exact start and any energy. [Note 188](three_bodies/notes/188-the-question-as-one-claim.md)
+says what it means, and what totum still needs before it can check an answer.
+
 [Notes 23–25](three_bodies/notes/24-b-steering.md) propose a construction of bounded
 motions and unbounded returns with the same rational masses, positions, energy and angular
 momentum. Their limiting velocities are specified by approximation algorithms. Whether
