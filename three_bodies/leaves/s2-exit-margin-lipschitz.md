@@ -1,14 +1,22 @@
 # S2: the exit margin is Lipschitz on an enclosure
 
-Status: **proved-conditional**. The Lipschitz bound and the box implication are proved, with
-explicit constants. They rest on four named hypotheses (H-box, H-vel, H-label, H-A below). One of
-them, H-A, is a gap in the repo, not in the proof: the notion A(x) is not defined anywhere I could
-find. The statement as given needs three corrections (section 1).
+Status: **proved-conditional, no `sorry`**. The Lipschitz bound and the box implication are
+proved, with explicit constants. They rest on four named hypotheses (H-box, H-vel, H-label, H-A
+below) and, since 2026-12-29, on nothing else: the one `sorry` (the gradient + mean value step)
+is closed by a direct difference bound instead, with no calculus involved (section 4.5). One of
+the four hypotheses, H-A, is a gap in the repo, not in the proof: the notion A(x) is not defined
+anywhere I could find. The statement as given needs three corrections (section 1).
 
-Program: `three_bodies/leaves/s2-exit-margin-lipschitz.totum.py`. It runs: 17 theorems. One is a
-`sorry` (the calculus step, shown by hand in section 4). Seven rest on `given(...)` hypotheses.
-Eight theorems are new exact vector micro-obligations (section 9); they are checked, and none of
-them removes the `sorry`.
+Program: `three_bodies/leaves/s2-exit-margin-lipschitz.totum.py`. It runs: 59 theorems, zero
+`sorry`, 41 resting on `given(...)` hypotheses (totum 0.13.0: `ok (59 theorems; resting 41 on
+assumptions)`). The former single `sorry` (the calculus step) is replaced by 33 new theorems
+(section 4.5) proving the same two Lipschitz bounds directly, by Cauchy-Schwarz on the function
+difference rather than by bounding the gradient and invoking the mean value inequality — the
+route the independent review in `s2-exit-margin-lipschitz.feature-retry.review.md` found totum's
+`mean_value` structurally refuses (`E_pair` is not a polynomial in its unknowns; neither is `L_f`).
+Eight further theorems are the exact vector micro-obligations of section 9; they are checked, and
+remain as an alternate, independently checked characterization of the same two functions'
+gradients (not used by the closing proof, kept for anyone who wants the derivative route later).
 
 ## Joins by reading, and sources
 
@@ -24,11 +32,16 @@ them removes the `sorry`.
   Chem theorem `the_pair_floor_has_the_inverse_total_mass`. This reading of s_ij, n_ij, k_ij is a join.
 - `notes/93-b-state-errors.md`, `notes/108-b-tail-work.md`: **not read** here. Nothing rests on
   them. The remark in section 7 is the claim from the task text, quoted, not checked.
-- Calculus facts used by hand: the mean value inequality on a convex set, differentiability on the
-  box, and the identification of the gradient blocks. Textbook, not read from a source. The exact
-  vector algebra of these facts is now in the program (section 9): the space Lagrange identity,
-  the cross-product norm bound, Cauchy-Schwarz for vectors, the triangle and reverse triangle, the
-  row expansion, and the squared norms of the two gradient blocks.
+- Calculus facts, no longer used by the closing proof but kept as an alternate characterization:
+  the mean value inequality on a convex set, differentiability on the box, and the identification
+  of the gradient blocks. Textbook, not read from a source. The exact vector algebra of these facts
+  is in the program (section 9): the space Lagrange identity, the cross-product norm bound,
+  Cauchy-Schwarz for vectors, the triangle and reverse triangle, the row expansion, and the squared
+  norms of the two gradient blocks.
+- The closing proof (section 4.5) is independently proved for problemsoflife.xyz `c-3ad573fc9942`
+  (github.com/tinyhumansai/totum issue #852): `energy_bound.totum.py`'s `energy_abs_bound` and
+  `spin_bound.totum.py`'s `spin_abs_bound`, ported to this leaf's `(r, v)` pair-state variables
+  (no Jacobi `z`/row reduction needed here).
 - Float run (section 8) is a guess, not a proof.
 
 ## 1. Corrections to the statement
@@ -156,10 +169,35 @@ derivative stays a hand step.
 reverse triangle are chem `the_reverse_triangle_inequality_for_the_vector_norm`; the passage to the
 distance to a nonempty set is a reading. So `L_R = 1`. No gap bound is needed.
 
-**4.5 From gradients to the Lipschitz bound.** For z, z' in K the segment lies in K (convex). Each
-component is C^1 on K (gaps >= d). The mean value inequality along the segment gives
-`|F(z) - F(z')| <= sup |grad F| |z - z'|`. A minimum of functions with Lipschitz constants L_a is
-Lipschitz with max L_a. This is the `sorry` in the chem file: by hand, textbook.
+**4.5 The Lipschitz bound, without gradients.** Sections 4.2 and 4.3 bound `|grad F|` and then
+invoke the mean value inequality to reach `|F(x) - F(c)| <= sup |grad F| |x - c|`. totum's
+`mean_value`/`_bound` rule refuses this for both functions: it requires the function and the
+Lipschitz constant to be `_is_plain` (polynomial in unknowns), and `E_pair = (1/2)n|v|^2 - k/|r|`
+has `k/|r|` (a root in the denominator), while `L_f`'s own constant `Delta V sqrt(Delta^2+V^2)` is
+not plain either — the independent review in `s2-exit-margin-lipschitz.feature-retry.review.md`
+confirmed this against totum commit `6f04e153`, and it still holds against totum 0.13.0 (the same
+scalar/root-functions rule is unchanged).
+
+Instead, both bounds are shown directly from the two function *values*, with no derivative, by
+the same technique independently proved for problemsoflife.xyz `c-3ad573fc9942` (totum issue
+#852): write the difference as kinetic-term-change plus potential-term-change (for `E_pair`) or
+as two cross-product terms via `C(r,v) - C(r',v') = C(r-r',v) + C(r',v-v')` (for `G = |r x v|^2`,
+bilinearity of the cross product), bound each piece by a triangle/reverse-triangle/Cauchy-Schwarz
+chain using only the box hypotheses (H-box, H-vel; no gradient, no segment, no `mean_value` call),
+then combine the two pieces by the 2-term Cauchy-Schwarz `cauchy_schwarz_2d`. For `G`, an extra
+case split on the sign of `sqrt(G) - sqrt(G')` turns the squared-value bound into the needed
+absolute-value bound (the same shape as `spin_abs_bound`'s case split). 33 new top-level theorems,
+ending in `energy_abs_bound_pair` and `floor_abs_bound_pair`, combined by
+`the_gradient_bound_and_the_mean_value_inequality` (name kept so the tree's `use()` call is
+unchanged). Each rests only on H-box and H-vel (`uv run totum --evidence`), nothing else leaked.
+
+This closes exactly what the `sorry` stood for (the `(r, v)`-level Lipschitz bound, "which lies in
+the convex box" of `r, v`, not of the full Jacobi `z`). The row/`c_ab` step that turns an
+`(r, v)`-Lipschitz bound into a `z`-Lipschitz bound (end of this section's original text, and
+section 5) is unaffected — it was already pure algebra
+(`every_row_of_the_change_has_norm_squared_at_most_two`), not calculus, and is not yet assembled
+into one combined `z`-level theorem here; that assembly is the next step, not part of this
+`sorry`.
 
 **4.6 The box lemma.** `mu(z) >= mu(z_0) - Lip_j |z - z_0| >= mu_low - Lip_j w > 0`. QED.
 
@@ -203,10 +241,16 @@ slot j_0: replace `j_0` by `E_pair' - E - theta_E`; everything else is unchanged
   if the box is thin: `H(z) <= E + Lip_H w`. That is a further small check, not carried out here.
   Without it the velocity bound can be taken from the box directly by interval arithmetic.
 - The constants are not sharp for every K. The E bound is attained in the limit (section 8).
-- The exact vector algebra is now in the program: the space Lagrange identity, the cross norm
-  bound, Cauchy-Schwarz for vectors, the triangle and reverse triangle, the row expansion, and the
-  squared norms of the two gradient blocks. Still by hand: the derivative identification of those
-  blocks, the summed bilinear cross bound, and the distance to `Sigma_A`. See section 9.
+- The exact vector algebra of the gradient route is in the program: the space Lagrange identity,
+  the cross norm bound, Cauchy-Schwarz for vectors, the triangle and reverse triangle, the row
+  expansion, and the squared norms of the two gradient blocks (section 9). That route is no longer
+  needed for the Lipschitz bound itself (section 4.5 closes it directly), so the derivative
+  identification of those blocks and the summed bilinear cross bound are now unused, not blocking.
+  The distance to `Sigma_A` (H-A, L_R) is still a reading, unaffected by this change.
+- **Not yet assembled**: the row/`c_ab` conversion from the `(r, v)`-Lipschitz bound of section 4.5
+  to a full `z`-Lipschitz bound (section 5), and the combination of `L_E`, `L_f`, `L_R` into one
+  `Lip_j` and the box lemma of section 3/4.6 into a single checked theorem. Each piece is proved;
+  gluing them is mechanical algebra, not attempted here.
 
 ## 7. What this does not do
 
@@ -244,8 +288,10 @@ and every original theorem and hypothesis is unchanged.
 
 These close the VE joins `D-LAG` (Lagrange in space, the cross norm bound, the vector
 Cauchy-Schwarz) and `D-DIST` (the reverse triangle) in `m1-extract-s2-exit-margin-lipschitz.md`, as
-exact algebra. They do **not** close the leaf. The `sorry` at line 92 is still the mixed
-gradient-formula and mean-value statement:
+exact algebra. **They did not close the leaf on their own** — they characterize the gradients, and
+the gap was never the algebra of the gradients, it was the step from a gradient bound to the
+Lipschitz bound itself (the mean value inequality), which totum's scalar Taylor/mean-value rule
+refuses for non-polynomial functions:
 
 - The derivative identification is not in totum. A vector is data, not a function; there is no
   gradient, supremum, or segment term. The two gradient norms above are exact identities about the
@@ -256,8 +302,15 @@ gradient-formula and mean-value statement:
   language. The scalar Taylor and mean-value rules are polynomial and one-runner only and refuse
   `E_pair = (1/2)n|v|^2 - k/|r|` (a root and an inverse) and the root-valued constants `L_E`,
   `L_f`.
-- `A(x)`, H-A, H-label, H-box, and H-vel remain the structural or reading gaps of sections 1 and
-  6. The distance to `Sigma_A` is still a reading of an infimum over a set.
 
-So the status is unchanged: proved-conditional, one `sorry`, non-strict. The vector theorems are
-machine-checked but do not stand for the `sorry`'s conclusion, so none is a removed `sorry`.
+**This is why section 4.5 now takes a different route** (direct difference bounds, no gradient, no
+`mean_value`) instead of trying to push the gradient route further: the gradient route is
+structurally blocked in the current language, not merely unproved. `A(x)`, H-A, H-label, H-box,
+and H-vel remain the structural or reading gaps of sections 1 and 6; the distance to `Sigma_A` is
+still a reading of an infimum over a set. Those are unrelated to the former `sorry` and are not
+touched by this change.
+
+So the status is: proved-conditional on H-box/H-vel/H-label/H-A, zero `sorry`, non-strict (the
+hypotheses and A(x) gap remain). The vector theorems above are machine-checked and kept as an
+alternate characterization; the leaf's `sorry` is closed by the theorems of section 4.5, not by
+these.

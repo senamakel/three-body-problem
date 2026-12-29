@@ -21,7 +21,7 @@ import os
 import sys
 from pathlib import Path
 
-from totum.library import check_once
+from totum.checking.library import check_once
 
 TREE = Path(__file__).resolve().parent
 ROOT = TREE / "node_d.totum.py"
