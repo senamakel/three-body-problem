@@ -179,6 +179,16 @@ Either outcome moves the core. A proof makes (N) for unequal pairs depend only o
 theorems. A named failure says exactly where the published construction does not give the
 repo's fixed-pair, NOHIT(d) reading, and that is a finding the repo does not have now.
 
+**Update, named failure:** read (section 4 in full, section 9.1-9.2, section 12.1-12.3, and
+Appendix C's Lemma C.2) in
+[c2-m1-a6-gmps-uniform-control-and-symbol-size.md](c2-m1-a6-gmps-uniform-control-and-symbol-size.md).
+GMPS makes the leading-order dependence on the masses and `L0` fully explicit (Proposition 4.2,
+Theorem 4.5, with named constants `N2`, `N3`, `A1`, `A2`, `A3`), but every error/remainder bound
+past leading order, in every section read, is stated as "a constant independent of Theta" and
+never computed — (U) and (LS) as posed need a fully quantitative version of Theorem 4.3's,
+Theorem 4.5's and Theorem 4.7's remainder bounds that is not in the published text. a2 (c'), a3,
+a4, c4 Theorem 3 and c5-s2tail-A1 stay conditional on that, not on an unread citation.
+
 The harder and more valuable step after it is b4's H6b for `m0 = m1`: a second-order version of GMPS
 Thm 4.3 with the linear-in-`z` first harmonic known to `o(Theta^(-3/2)) e^(-a)` and the power-law
 linear part to `o(Theta^-6)`, followed by H6c (the `Theta^-3` ring modulation is not identically zero
